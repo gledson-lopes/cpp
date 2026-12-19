@@ -1,16 +1,11 @@
 name: Build & Test C++26
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
-    paths:
-      - 'cpp/**'
-      - '.github/workflows/cpp26.yml'
   pull_request:
     branches: [ main ]
-    paths:
-      - 'cpp/**'
-      - '.github/workflows/cpp26.yml'
 
 jobs:
   build-and-test:
@@ -38,12 +33,12 @@ jobs:
         run: |
           g++ -std=c++26 -fmodules -fsearch-include-path -c bits/std.cc
 
-      - name: Compile and run every C++26 file in cpp/
+      - name: Compile and run every C++26 file
         run: |
-          set -e
+          set -eo pipefail
           mkdir -p build
 
-          find cpp -name '*.cpp' | sort | while read -r file; do
+          find . -maxdepth 3 -name '*.cpp' | sort | while read -r file; do
             echo "=== Testing: $file ==="
             out="build/$(basename "${file%.cpp}")"
             g++ -std=c++26 \
