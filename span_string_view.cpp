@@ -2,7 +2,7 @@ import std;
 
 void print_tokens(std::span<const std::string_view> tokens){
     for(auto tok: tokens){
-       std:;println("[{}]", tok);
+       std::println("[{}]", tok);
     }
 }
 
