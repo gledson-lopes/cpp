@@ -1,0 +1,55 @@
+name: Build & Test C++26
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/cpp26.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/cpp26.yml'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: gcc:16
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Get exact GCC version for cache key
+        id: gcc-version
+        run: echo "version=$(g++ -dumpfullversion -dumpversion)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache compiled std module (gcm.cache)
+        id: cache-std-module
+        uses: actions/cache@v6
+        with:
+          path: gcm.cache
+          key: gcc-${{ steps.gcc-version.outputs.version }}-cxx26-std-module
+
+      - name: Precompile std module (on cache miss)
+        if: steps.cache-std-module.outputs.cache-hit != 'true'
+        run: |
+          g++ -std=c++26 -fmodules -fsearch-include-path -c bits/std.cc
+
+      - name: Compile and run every C++26 file in cpp/
+        run: |
+          set -e
+          mkdir -p build
+
+          find cpp -name '*.cpp' | sort | while read -r file; do
+            echo "=== Testing: $file ==="
+            out="build/$(basename "${file%.cpp}")"
+            g++ -std=c++26 \
+                -fmodules \
+                -fcontracts \
+                -Wall -Wextra \
+                "$file" -o "$out"
+            "$out"
+          done
