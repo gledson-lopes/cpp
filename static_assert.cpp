@@ -1,3 +1,6 @@
+/*
+  g++ -std=c++26 -fmodules --compile-std-module -fcontracts main.cpp -o app && ./app
+ */
 import std;
 
 constexpr void double_values(std::span<int>data){
