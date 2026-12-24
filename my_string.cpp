@@ -5,6 +5,7 @@ int main(){
    using namespace std::literals;
 
    constexpr auto str1 = "hello"sv;
-   static_assert(str1 == "h");
+   // h won't compile 
+   static_assert(str1 == "hello");
 
 }
